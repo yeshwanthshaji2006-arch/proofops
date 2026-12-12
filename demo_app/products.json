@@ -1,0 +1,5 @@
+[
+  {"id": 1, "name": "Mechanical Keyboard", "price": 2499.0},
+  {"id": 2, "name": "USB-C Hub", "price": 1299.0},
+  {"id": 3, "name": "ESP32 Dev Board", "price": 549.0}
+]
