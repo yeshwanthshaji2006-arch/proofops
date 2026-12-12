@@ -2,11 +2,6 @@
 
 **It never guesses. It proves the fix, or says it can't.**
 
-Code Relay 5.0 (WebnD, IIT Bhubaneswar) · Web2 · Agentic AI & Automation × TrueFoundry · Sub-track 02: Engineering & Incident Response
-Team **Vertex Vision**: Yeshwanth S (Lead), Sandeep L, Varun C, Rohith S
-
-> **Status: Round 1 project scaffold.** This repository holds the planned architecture and folder structure. Implementation is built in Round 2. It is not yet a working prototype.
-
 ## The problem
 When a production app crashes, the on-call engineer has to dig through huge logs, recent code changes and alerts to find the cause. AI helpers today read the logs and *guess* a fix. A wrong guess pushed live can make the outage worse.
 
@@ -73,8 +68,3 @@ proofops/
 └── tests/
 ```
 
-## Planned tech stack
-TrueForge (TrueFoundry) · open-source / free-tier LLMs · Python (FastAPI) · SQLite · React · Docker
-
-## Data and safety
-Synthetic data only. No real customer data. No keys committed.
