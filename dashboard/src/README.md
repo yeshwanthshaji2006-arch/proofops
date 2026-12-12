@@ -1,3 +1,3 @@
 # dashboard/src
 
-Planned module for ProofOps (implemented in Round 2). See the root README for the architecture.
+The dashboard UI is in [`dashboard/static/index.html`](../static/index.html), served by `dashboard/server.py`.
