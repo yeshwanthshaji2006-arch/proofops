@@ -1,3 +1,3 @@
-# agents/change_checker
+# change_checker
 
-Planned module for ProofOps (implemented in Round 2). See the root README for the architecture.
+Implemented in [`agents/change_checker.py`](../change_checker.py).
