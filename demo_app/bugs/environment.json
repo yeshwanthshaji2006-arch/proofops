@@ -1,0 +1,7 @@
+{
+  "name": "environment",
+  "title": "Payment provider times out",
+  "kind": "environment",
+  "env_state": {"payment_down": true},
+  "request": {"method": "POST", "path": "/checkout", "json": {"items": [{"product_id": 2}]}}
+}

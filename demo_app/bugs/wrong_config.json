@@ -1,0 +1,7 @@
+{
+  "name": "wrong_config",
+  "title": "Tax rate deployed as a string",
+  "kind": "deploy",
+  "edits": [{"file": "config.yaml", "find": "tax_rate: 0.18", "replace": "tax_rate: \"0.18\""}],
+  "request": {"method": "POST", "path": "/checkout", "json": {"items": [{"product_id": 1}]}}
+}

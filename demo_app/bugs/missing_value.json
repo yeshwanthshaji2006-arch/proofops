@@ -1,0 +1,9 @@
+{
+  "name": "missing_value",
+  "title": "New product added without a price",
+  "kind": "deploy",
+  "edits": [{"file": "products.json",
+             "find": "  {\"id\": 3, \"name\": \"ESP32 Dev Board\", \"price\": 549.0}\n]",
+             "replace": "  {\"id\": 3, \"name\": \"ESP32 Dev Board\", \"price\": 549.0},\n  {\"id\": 4, \"name\": \"LoRa Module\"}\n]"}],
+  "request": {"method": "POST", "path": "/cart", "json": {"items": [{"product_id": 4}]}}
+}

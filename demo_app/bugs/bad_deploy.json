@@ -1,0 +1,9 @@
+{
+  "name": "bad_deploy",
+  "title": "Checkout crashes after a discount refactor",
+  "kind": "deploy",
+  "edits": [{"file": "app.py",
+             "find": "    if discount is None:\n        return subtotal\n    return round(subtotal * (1 - discount), 2)",
+             "replace": "    # refactor: simplified discount logic\n    return round(subtotal * (1 - discount), 2)"}],
+  "request": {"method": "POST", "path": "/checkout", "json": {"items": [{"product_id": 3}]}}
+}
