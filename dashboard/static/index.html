@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ProofOps</title>
+<style>
+:root{--navy:#1C2238;--navy2:#2A3352;--crimson:#A3122A;--pink:#F2B8C2;--bg:#F7F2EC;--ok:#1E7A46;--bad:#B3261E;--grey:#7C8091}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--navy)}
+header{background:var(--navy);color:#fff;padding:14px 24px;display:flex;align-items:center;gap:16px}
+header h1{margin:0;font-size:20px}header span{color:var(--pink);font-size:13px}
+.wrap{display:grid;grid-template-columns:320px 1fr;gap:20px;padding:20px 24px}
+.panel{background:#fff;border-radius:12px;padding:16px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--crimson);margin:0 0 10px}
+button{font:inherit;border:0;border-radius:8px;padding:8px 12px;cursor:pointer}
+.sc button{display:block;width:100%;text-align:left;margin:6px 0;background:#F3EEE8;color:var(--navy)}
+.sc button:hover{background:#E9E1D6}.sc small{color:var(--grey)}
+.inc{padding:10px;border-radius:8px;cursor:pointer;margin:4px 0;border:1px solid #eee}.inc.sel{border-color:var(--crimson)}
+.badge{font-size:11px;padding:2px 8px;border-radius:99px;background:#eee}
+.b-resolved{background:#DDF1E4;color:var(--ok)}.b-awaiting_approval{background:#FFF0C2}.b-needs_human,.b-rejected{background:#FBE0DD;color:var(--bad)}
+.step{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed #eee}
+.card{border-radius:12px;padding:18px;margin-top:16px;background:var(--navy);color:#fff}
+.card.notproven{background:#3A0F18}
+.checks{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}
+.chk{background:var(--navy2);border-radius:10px;padding:12px;text-align:center}.chk b{display:block;font-size:22px}
+.yes b{color:#5BD08A}.no b{color:#FF7A7A}.na b{color:#aaa}
+pre{background:#0F1424;color:#D7DEF0;padding:12px;border-radius:8px;overflow:auto;font-size:12px;max-height:260px}
+.add{color:#5BD08A}.del{color:#FF7A7A}
+.actions{display:flex;gap:10px;margin-top:12px}.approve{background:#2E9E5B;color:#fff}.reject{background:#555;color:#fff}.rollback{background:var(--crimson);color:#fff}
+.banner{background:var(--crimson);color:#fff;padding:10px 14px;border-radius:8px;font-weight:600}
+.muted{color:var(--grey)}details{margin:4px 0}summary{cursor:pointer}
+</style></head><body>
+<header><h1>ProofOps</h1><span>It never guesses. It proves the fix, or says it can't.</span></header>
+<div class="wrap">
+ <div>
+  <div class="panel sc"><h2>Trigger an incident</h2><div id="scen"></div>
+   <button onclick="resetAll()" style="background:var(--navy);color:#fff;text-align:center">Reset production</button></div>
+  <div class="panel" style="margin-top:16px"><h2>Incidents</h2><div id="list" class="muted">No incidents yet.</div></div>
+ </div>
+ <div class="panel" id="detail"><h2>Incident</h2><p class="muted">Trigger a scenario on the left. ProofOps investigates, proves a fix in a sandbox and waits for your approval.</p></div>
+</div>
+<script>
+let sel=null;
+const j=(u,o)=>fetch(u,o).then(r=>r.json());
+const esc=s=>String(s??"").replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+async function loadScen(){const s=await j('/api/scenarios');document.getElementById('scen').innerHTML=s.map(x=>
+ `<button onclick="trig('${x.name}')"><b>${esc(x.name)}</b><br><small>${esc(x.title)}</small></button>`).join('')}
+async function trig(n){const a=await j('/api/trigger/'+n,{method:'POST'});sel=a.id;refresh()}
+async function resetAll(){await j('/api/reset',{method:'POST'});sel=null;refresh();document.getElementById('detail').innerHTML='<h2>Incident</h2><p class="muted">Production reset.</p>'}
+function chk(label,v){const c=v===true?'yes':v===false?'no':'na';return `<div class="chk ${c}"><b>${v===true?'✓':v===false?'✗':'–'}</b>${label}</div>`}
+function diff(d){return esc(d).split('\n').map(l=>l.startsWith('+')&&!l.startsWith('+++')?`<span class="add">${l}</span>`:l.startsWith('-')&&!l.startsWith('---')?`<span class="del">${l}</span>`:l).join('\n')}
+async function decide(id,d){await j(`/api/incidents/${id}/decision`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({decision:d})});refresh()}
+function render(i){const c=i.card;let h=`<h2>${esc(i.alert.summary)} · ${esc(i.id)}</h2>
+ <span class="badge b-${i.status}">${i.status.replace('_',' ')}</span>
+ ${i.memory&&i.memory.match?'<span class="badge" style="background:#E3E8FF">Seen before: proven fix in memory</span>':''}
+ <div style="margin-top:12px">${i.steps.map(s=>`<details><summary class="step"><span>${s.status==='done'?'✓':s.status==='running'?'…':'✗'} ${esc(s.name)}</span><span class="muted">${s.seconds??''}s</span></summary><pre>${esc(JSON.stringify(s.detail,null,1))}</pre></details>`).join('')}</div>`;
+ if(c){ if(c.proven){h+=`<div class="card"><h2 style="color:var(--pink)">Proof Card</h2>
+  <div class="checks">${chk('Crash reproduced',c.reproduced)}${chk('Fix applied',c.fix_applied)}${chk('Crash gone',c.crash_gone)}${chk('All tests pass',c.tests&&c.tests.ok)}</div>
+  <p><b>Cause:</b> ${esc(c.cause)}<br><b>Suspect deploy:</b> ${esc(c.suspect&&c.suspect.note)}<br><b>Fix:</b> ${esc(c.why)} <span class="muted">(${esc(c.fix_source)})</span><br>
+  <b>Tests:</b> ${c.tests.passed}/${c.tests.total} passed · <b>Risk:</b> ${esc(c.risk)} · <b>Time:</b> ${c.seconds}s</p><pre>${diff(c.diff)}</pre>`;}
+  else{h+=`<div class="card notproven"><div class="banner">NOT PROVEN: human needed</div><p>${esc(c.reason)}</p>
+  <div class="checks">${chk('Crash reproduced',c.reproduced)}${chk('Fix applied',false)}${chk('Crash gone',null)}${chk('All tests pass',null)}</div>
+  ${c.action==='rollback'?'<p>Suggested: roll back deploy <b>'+esc(c.suspect.id)+'</b> ('+esc(c.suspect.note)+')</p>':'<p>No code change is suggested. Check the external dependency.</p>'}`;}
+  if(['awaiting_approval','needs_human'].includes(i.status)&&c.action!=='escalate'){h+=`<div class="actions">${c.action==='deploy'?`<button class="approve" onclick="decide('${i.id}','approve')">Approve &amp; Deploy</button>`:`<button class="rollback" onclick="decide('${i.id}','approve')">Approve Rollback</button>`}<button class="reject" onclick="decide('${i.id}','reject')">Reject</button></div>`}
+  if(i.decision){h+=`<p style="margin-top:12px">Decision: <b>${esc(i.decision.decision)}</b> (${esc(i.decision.action)}) ${i.decision.live_ok===true?' · <b style="color:#5BD08A">Live verified ✓</b>':i.decision.live_ok===false?' · <b style="color:#FF7A7A">Live still failing</b>':''}</p>`}
+  h+='</div>'}
+ document.getElementById('detail').innerHTML=h}
+async function refresh(){const l=await j('/api/incidents');document.getElementById('list').innerHTML=l.length?l.map(i=>
+ `<div class="inc ${i.id===sel?'sel':''}" onclick="sel='${i.id}';refresh()"><b>${esc(i.alert.scenario)}</b> <span class="badge b-${i.status}">${i.status.replace('_',' ')}</span><br><small class="muted">${new Date(i.created*1000).toLocaleTimeString()}</small></div>`).join(''):'No incidents yet.';
+ if(sel){const i=l.find(x=>x.id===sel);if(i)render(i)}}
+loadScen();refresh();setInterval(refresh,1500);
+</script></body></html>
