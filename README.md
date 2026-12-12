@@ -2,9 +2,6 @@
 
 **It never guesses. It proves the fix, or says it can't.**
 
-Code Relay 5.0 (WebnD, IIT Bhubaneswar) · Web2 · Agentic AI & Automation × TrueFoundry · Sub-track 02: Engineering & Incident Response
-Team **Vertex Vision**: Yeshwanth S (Lead), Sandeep L, Varun C, Rohith S
-
 ProofOps is an incident-response agent. When a production service crashes, it investigates the logs, alerts and recent deploys, **reproduces the crash in an isolated sandbox**, tests candidate fixes against the **full test suite**, and presents a **Proof Card**. Production changes only after a human clicks **Approve**.
 
 > **Rule: Proof or Abstain.** If the crash can't be reproduced, or a fix breaks any test, ProofOps does not suggest a fix. It says "Not proven, human needed".
@@ -65,5 +62,4 @@ docs/              TrueForge mapping
 ## TrueForge
 ProofOps is designed around TrueForge's capabilities: Tool Approval, Sub-agents, Memory, Context engineering, MCP tools & Skills, and Sandboxed execution. This prototype implements each of them in plain Python behind small interfaces. Moving them onto TrueForge's native runtime is the next step. See [docs/TRUEFORGE.md](docs/TRUEFORGE.md) for exactly what is native and what is an adapter.
 
-## Data and safety
-Synthetic data only. Secrets are masked before any analysis. No keys are committed (`.env` is git-ignored).
+
