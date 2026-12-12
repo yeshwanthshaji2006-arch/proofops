@@ -1,3 +1,3 @@
 # orchestrator
 
-Planned module for ProofOps (implemented in Round 2). See the root README for the architecture.
+See the root README (Project structure) for what this module does.
