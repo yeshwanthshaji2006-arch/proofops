@@ -1,3 +1,3 @@
-# agents/log_reader
+# log_reader
 
-Planned module for ProofOps (implemented in Round 2). See the root README for the architecture.
+Implemented in [`agents/log_reader.py`](../log_reader.py).
