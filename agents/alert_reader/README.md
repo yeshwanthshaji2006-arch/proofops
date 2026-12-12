@@ -1,3 +1,3 @@
-# agents/alert_reader
+# alert_reader
 
-Planned module for ProofOps (implemented in Round 2). See the root README for the architecture.
+Implemented in [`agents/alert_reader.py`](../alert_reader.py).
